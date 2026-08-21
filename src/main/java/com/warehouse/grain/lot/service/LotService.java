@@ -335,15 +335,22 @@ public class LotService {
     // Queries
     // -----------------------------------------------------------------
 
+    /**
+     * Loads a lot with the associations a response names.
+     *
+     * <p>Also used to re-read after a write operation: the transaction has
+     * committed by the time the response is assembled, and open-session-in-view
+     * is off, so nothing may be left to lazy loading.
+     */
     @Transactional(readOnly = true)
     public GrainLot requireLot(Long lotId) {
-        return lotRepository.findById(lotId)
+        return lotRepository.findWithDetailsById(lotId)
                 .orElseThrow(() -> ResourceNotFoundException.of("Grain lot", lotId));
     }
 
     @Transactional(readOnly = true)
     public GrainLot requireLotByCode(String lotCode) {
-        return lotRepository.findByLotCode(lotCode)
+        return lotRepository.findWithDetailsByLotCode(lotCode)
                 .orElseThrow(() -> ResourceNotFoundException.of("Grain lot", lotCode));
     }
 

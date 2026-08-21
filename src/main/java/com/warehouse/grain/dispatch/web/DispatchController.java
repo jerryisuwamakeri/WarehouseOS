@@ -93,7 +93,13 @@ public class DispatchController {
             description = "Picks by the order's strategy, reserving only what is still outstanding. "
                     + "Safe to re-run when more stock arrives. Reports any shortfall rather than failing.")
     public AllocationResponse allocate(@PathVariable Long id) {
-        return AllocationResponse.from(dispatchService.allocate(id));
+        AllocationOutcome outcome = dispatchService.allocate(id);
+        return new AllocationResponse(
+                detailOf(outcome.order().getId()),
+                outcome.allocatedKg(),
+                outcome.shortfallKg(),
+                outcome.lotsPicked(),
+                outcome.shortfallKg().signum() == 0);
     }
 
     @PostMapping("/{id}/dispatch")
@@ -106,7 +112,7 @@ public class DispatchController {
         DispatchCommand command = request != null
                 ? request.toCommand()
                 : new DispatchCommand(null, null);
-        return OrderDetailResponse.from(dispatchService.dispatch(id, command));
+        return detailOf(dispatchService.dispatch(id, command).getId());
     }
 
     @PostMapping("/{id}/release")
@@ -114,15 +120,14 @@ public class DispatchController {
     @Operation(summary = "Give undispatched reservations back to their lots")
     public OrderDetailResponse release(@PathVariable Long id,
                                        @Valid @RequestBody ReasonRequest request) {
-        return OrderDetailResponse.from(
-                dispatchService.releaseAllocations(id, request.reason()));
+        return detailOf(dispatchService.releaseAllocations(id, request.reason()).getId());
     }
 
     @PostMapping("/{id}/cancel")
     @PreAuthorize(DISPATCH_WRITE)
     @Operation(summary = "Cancel an order that has not shipped anything")
     public OrderDetailResponse cancel(@PathVariable Long id, @Valid @RequestBody ReasonRequest request) {
-        return OrderDetailResponse.from(dispatchService.cancel(id, request.reason()));
+        return detailOf(dispatchService.cancel(id, request.reason()).getId());
     }
 
     @PostMapping("/pick-list-preview")
@@ -131,6 +136,17 @@ public class DispatchController {
                     + "and how much of the request could be covered.")
     public PickListPreviewResponse preview(@Valid @RequestBody PreviewPickListRequest request) {
         return PickListPreviewResponse.from(dispatchService.previewPickList(request.toRequest()));
+    }
+
+    /**
+     * Reloads an order with its pick list before mapping it.
+     *
+     * <p>Write operations commit before the response is built and
+     * open-session-in-view is off, so the allocation graph is fetched
+     * explicitly rather than left to lazy initialisation.
+     */
+    private OrderDetailResponse detailOf(Long orderId) {
+        return OrderDetailResponse.from(dispatchService.reloadForResponse(orderId));
     }
 
     // -----------------------------------------------------------------

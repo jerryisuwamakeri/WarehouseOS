@@ -152,9 +152,12 @@ spring:
   config:
     activate:
       on-profile: dev
-  flyway:
-    # Demo lots, readings, and inspections, kept out of the production path.
-    locations: classpath:db/migration,classpath:db/demo
+
+app:
+  demo-data:
+    # Seeds a spread of lots through the normal services on first start.
+    # Skipped automatically once the database holds any lot.
+    enabled: true
 
 logging:
   level:

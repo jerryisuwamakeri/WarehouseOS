@@ -6,6 +6,7 @@ import com.warehouse.grain.lot.domain.LotStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
@@ -20,6 +21,18 @@ import java.util.Optional;
 public interface GrainLotRepository extends JpaRepository<GrainLot, Long>, JpaSpecificationExecutor<GrainLot> {
 
     Optional<GrainLot> findByLotCode(String lotCode);
+
+    /**
+     * Loads a lot with every association a detail response names.
+     *
+     * <p>Open-session-in-view is off, so responses are assembled after the
+     * transaction closes. Anything the DTO touches has to be fetched here.
+     */
+    @EntityGraph(attributePaths = {"grainType", "warehouse", "storageBin", "supplier"})
+    Optional<GrainLot> findWithDetailsById(Long id);
+
+    @EntityGraph(attributePaths = {"grainType", "warehouse", "storageBin", "supplier"})
+    Optional<GrainLot> findWithDetailsByLotCode(String lotCode);
 
     boolean existsByLotCode(String lotCode);
 
@@ -80,6 +93,51 @@ public interface GrainLotRepository extends JpaRepository<GrainLot, Long>, JpaSp
                                       Pageable pageable);
 
     // -----------------------------------------------------------------
+    // Pick-list preview
+    //
+    // Same ordering as the allocating queries but without the lock: a preview
+    // reserves nothing, so holding rows would block real work for no reason.
+    // These also run inside read-only transactions, where MySQL rejects
+    // SELECT ... FOR UPDATE outright.
+    // -----------------------------------------------------------------
+
+    @Query("""
+            select l from GrainLot l
+            left join fetch l.storageBin
+            where l.grainType.id = :grainTypeId
+              and l.status = com.warehouse.grain.lot.domain.LotStatus.AVAILABLE
+              and l.quantityKg - l.reservedQuantityKg > 0
+              and (:warehouseId is null or l.warehouse.id = :warehouseId)
+              and (:#{#grades == null} = true or l.grade in :grades)
+              and (:includeExpired = true or l.expiryDate >= :today)
+            order by l.intakeDate asc, l.id asc
+            """)
+    List<GrainLot> previewFifoCandidates(@Param("grainTypeId") Long grainTypeId,
+                                         @Param("warehouseId") Long warehouseId,
+                                         @Param("grades") Collection<GrainGrade> grades,
+                                         @Param("includeExpired") boolean includeExpired,
+                                         @Param("today") LocalDate today,
+                                         Pageable pageable);
+
+    @Query("""
+            select l from GrainLot l
+            left join fetch l.storageBin
+            where l.grainType.id = :grainTypeId
+              and l.status = com.warehouse.grain.lot.domain.LotStatus.AVAILABLE
+              and l.quantityKg - l.reservedQuantityKg > 0
+              and (:warehouseId is null or l.warehouse.id = :warehouseId)
+              and (:#{#grades == null} = true or l.grade in :grades)
+              and (:includeExpired = true or l.expiryDate >= :today)
+            order by l.expiryDate asc, l.intakeDate asc, l.id asc
+            """)
+    List<GrainLot> previewFefoCandidates(@Param("grainTypeId") Long grainTypeId,
+                                         @Param("warehouseId") Long warehouseId,
+                                         @Param("grades") Collection<GrainGrade> grades,
+                                         @Param("includeExpired") boolean includeExpired,
+                                         @Param("today") LocalDate today,
+                                         Pageable pageable);
+
+    // -----------------------------------------------------------------
     // Monitoring and reporting
     // -----------------------------------------------------------------
 
@@ -97,6 +155,10 @@ public interface GrainLotRepository extends JpaRepository<GrainLot, Long>, JpaSp
 
     @Query("""
             select l from GrainLot l
+            join fetch l.grainType
+            join fetch l.warehouse
+            left join fetch l.storageBin
+            left join fetch l.supplier
             where l.status = com.warehouse.grain.lot.domain.LotStatus.AVAILABLE
               and l.quantityKg > 0
               and l.expiryDate between :from and :to

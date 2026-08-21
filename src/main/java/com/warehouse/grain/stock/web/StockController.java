@@ -55,7 +55,7 @@ public class StockController {
                     movementRepository.findByOccurredAtBetweenOrderByOccurredAtDesc(from, to, pageable),
                     MovementResponse::from);
         }
-        return PageResponse.from(movementRepository.findAll(pageable), MovementResponse::from);
+        return PageResponse.from(movementRepository.findAllBy(pageable), MovementResponse::from);
     }
 
     @GetMapping("/lots/{lotId}/movements")

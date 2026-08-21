@@ -76,11 +76,19 @@ public class PickListPlanner {
     private List<GrainLot> fetchCandidates(PickRequest request, LocalDate today) {
         Collection<GrainGrade> grades = acceptableGrades(request.minimumGrade());
         PageRequest limit = PageRequest.of(0, MAX_CANDIDATE_LOTS);
+        boolean fifo = request.strategy() == PickingStrategy.FIFO;
 
-        return request.strategy() == PickingStrategy.FIFO
-                ? lotRepository.findFifoCandidates(request.grainTypeId(), request.warehouseId(),
+        if (request.reserveOnly()) {
+            return fifo
+                    ? lotRepository.findFifoCandidates(request.grainTypeId(), request.warehouseId(),
+                            grades, request.includeExpired(), today, limit)
+                    : lotRepository.findFefoCandidates(request.grainTypeId(), request.warehouseId(),
+                            grades, request.includeExpired(), today, limit);
+        }
+        return fifo
+                ? lotRepository.previewFifoCandidates(request.grainTypeId(), request.warehouseId(),
                         grades, request.includeExpired(), today, limit)
-                : lotRepository.findFefoCandidates(request.grainTypeId(), request.warehouseId(),
+                : lotRepository.previewFefoCandidates(request.grainTypeId(), request.warehouseId(),
                         grades, request.includeExpired(), today, limit);
     }
 
@@ -106,6 +114,9 @@ public class PickListPlanner {
      * @param startingSequence  first pick number to assign, so re-running
      *                          allocation on a partly filled order continues the
      *                          existing numbering
+     * @param reserveOnly       true when the plan will actually reserve stock, in
+     *                          which case candidate rows are locked; false for a
+     *                          preview, which must not block anyone
      */
     public record PickRequest(
             Long grainTypeId,
@@ -114,7 +125,8 @@ public class PickListPlanner {
             PickingStrategy strategy,
             GrainGrade minimumGrade,
             boolean includeExpired,
-            int startingSequence) {
+            int startingSequence,
+            boolean reserveOnly) {
     }
 
     /** One line of a pick list: take this much from this lot, in this order. */

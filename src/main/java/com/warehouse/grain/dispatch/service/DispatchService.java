@@ -144,7 +144,8 @@ public class DispatchService {
                 order.getPickingStrategy(),
                 order.getMinimumGrade(),
                 false,
-                nextSequence), LocalDate.now());
+                nextSequence,
+                true), LocalDate.now());
 
         BigDecimal allocated = BigDecimal.ZERO;
         for (PickLine line : lines) {
@@ -330,7 +331,8 @@ public class DispatchService {
                 request.strategy() != null ? request.strategy() : PickingStrategy.FEFO,
                 request.minimumGrade(),
                 request.includeExpired(),
-                1), LocalDate.now());
+                1,
+                false), LocalDate.now());
 
         BigDecimal coverable = lines.stream()
                 .map(PickLine::quantityKg)
@@ -351,6 +353,19 @@ public class DispatchService {
         return orderRepository.findWithAllocations(orderId);
     }
 
+    /**
+     * Reloads an order with everything a response names.
+     *
+     * <p>Write operations commit before the response is assembled, and
+     * open-session-in-view is off, so the graph is re-read rather than left to
+     * lazy loading that would fail outside the transaction.
+     */
+    @Transactional(readOnly = true)
+    public DispatchOrder reloadForResponse(Long orderId) {
+        return orderRepository.findWithAllocations(orderId)
+                .orElseThrow(() -> ResourceNotFoundException.of("Dispatch order", orderId));
+    }
+
     @Transactional(readOnly = true)
     public Page<DispatchOrder> listOpen(Pageable pageable) {
         return orderRepository.findByStatusInOrderByRequiredByAsc(
@@ -361,7 +376,7 @@ public class DispatchService {
 
     @Transactional(readOnly = true)
     public Page<DispatchOrder> listAll(Pageable pageable) {
-        return orderRepository.findAll(pageable);
+        return orderRepository.findAllBy(pageable);
     }
 
     // -----------------------------------------------------------------

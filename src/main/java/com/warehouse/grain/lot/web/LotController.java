@@ -121,7 +121,7 @@ public class LotController {
                     + "inspection grades it. Supplying moisture and temperature here sets a "
                     + "condition-aware expiry date instead of a flat shelf life.")
     public LotDetailResponse intake(@Valid @RequestBody IntakeCommand command) {
-        return LotDetailResponse.from(lotService.intake(command));
+        return detailOf(lotService.intake(command));
     }
 
     @PostMapping("/{id}/transfer")
@@ -129,7 +129,7 @@ public class LotController {
     @Operation(summary = "Move a whole lot to another bin")
     public LotDetailResponse transfer(@PathVariable Long id,
                                       @Valid @RequestBody TransferCommand command) {
-        return LotDetailResponse.from(lotService.transfer(id, command));
+        return detailOf(lotService.transfer(id, command));
     }
 
     @PostMapping("/{id}/split")
@@ -139,7 +139,7 @@ public class LotController {
             description = "Use this when only part of a lot needs to move, ship, or be quarantined "
                     + "separately. The child inherits provenance, condition, and grade.")
     public LotDetailResponse split(@PathVariable Long id, @Valid @RequestBody SplitCommand command) {
-        return LotDetailResponse.from(lotService.split(id, command));
+        return detailOf(lotService.split(id, command));
     }
 
     @PostMapping("/{id}/adjust")
@@ -148,7 +148,7 @@ public class LotController {
             description = "A shortfall is recorded as shrinkage; a surplus as an adjustment.")
     public LotDetailResponse adjust(@PathVariable Long id,
                                     @Valid @RequestBody AdjustmentCommand command) {
-        return LotDetailResponse.from(lotService.adjust(id, command));
+        return detailOf(lotService.adjust(id, command));
     }
 
     @PostMapping("/{id}/dispose")
@@ -156,7 +156,7 @@ public class LotController {
     @Operation(summary = "Write off part or all of a lot")
     public LotDetailResponse dispose(@PathVariable Long id,
                                      @Valid @RequestBody DisposalCommand command) {
-        return LotDetailResponse.from(lotService.dispose(id, command));
+        return detailOf(lotService.dispose(id, command));
     }
 
     @PostMapping("/{id}/hold")
@@ -164,7 +164,7 @@ public class LotController {
     @Operation(summary = "Freeze a lot so it cannot be allocated")
     public LotDetailResponse hold(@PathVariable Long id,
                                   @Valid @RequestBody StatusChangeCommand command) {
-        return LotDetailResponse.from(lotService.hold(id, command));
+        return detailOf(lotService.hold(id, command));
     }
 
     @PostMapping("/{id}/release")
@@ -174,6 +174,17 @@ public class LotController {
                     + "lot graded REJECT.")
     public LotDetailResponse release(@PathVariable Long id,
                                      @Valid @RequestBody StatusChangeCommand command) {
-        return LotDetailResponse.from(lotService.release(id, command));
+        return detailOf(lotService.release(id, command));
+    }
+
+    /**
+     * Re-reads a lot through the detail fetch before mapping it.
+     *
+     * <p>Write operations commit before the response is built, and
+     * open-session-in-view is off, so the associations a detail response names
+     * have to be loaded explicitly rather than left to lazy initialisation.
+     */
+    private LotDetailResponse detailOf(com.warehouse.grain.lot.domain.GrainLot lot) {
+        return LotDetailResponse.from(lotService.requireLot(lot.getId()));
     }
 }
