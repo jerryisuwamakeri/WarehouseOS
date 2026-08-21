@@ -227,7 +227,7 @@ CREATE TABLE spoilage_assessments (
     score                  INT          NOT NULL,
     risk_level             VARCHAR(20)  NOT NULL,
     -- Per-factor contributions, serialised as JSON for audit and explanation.
-    factors_json           TEXT         NOT NULL,
+    factors_json           LONGTEXT     NOT NULL,
     -- Remaining safe storage days implied by current moisture and temperature.
     allowable_storage_days INT,
     recommended_action     VARCHAR(500),

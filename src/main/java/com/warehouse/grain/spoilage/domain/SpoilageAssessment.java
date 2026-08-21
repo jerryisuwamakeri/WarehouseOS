@@ -8,9 +8,10 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -46,7 +47,9 @@ public class SpoilageAssessment extends BaseEntity {
     @Column(name = "risk_level", nullable = false, length = 20)
     private RiskLevel riskLevel;
 
-    @Lob
+    // LONGTEXT rather than a JSON column: the breakdown is read back whole and
+    // never queried into, so the portability is worth more than JSON operators.
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
     @Column(name = "factors_json", nullable = false)
     private String factorsJson;
 

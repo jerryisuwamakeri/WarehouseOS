@@ -1,0 +1,161 @@
+spring:
+  application:
+    name: grain-wms
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:grain_wms}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USER:grain_app}
+    password: ${DB_PASSWORD:grain_app_pw}
+    hikari:
+      pool-name: grain-pool
+      maximum-pool-size: 15
+      minimum-idle: 3
+      connection-timeout: 20000
+
+  jpa:
+    # Flyway owns the schema. Hibernate only validates that the entities still
+    # match it, so a missed migration fails at startup instead of at runtime.
+    hibernate:
+      ddl-auto: validate
+    # Lazy loading outside a transaction hides N+1 queries in the view layer.
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 30
+        order_inserts: true
+        order_updates: true
+        query:
+          in_clause_parameter_padding: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: false
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+  compression:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.warehouse.grain: INFO
+    org.hibernate.SQL: WARN
+
+app:
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+
+  security:
+    jwt:
+      # Override in every deployed environment. Must be at least 32 bytes.
+      secret: ${JWT_SECRET:change-me-in-production-this-is-a-development-only-secret}
+      issuer: grain-wms
+      access-token-ttl: 8h
+      refresh-token-ttl: 7d
+
+  # -------------------------------------------------------------------
+  # Quality grading tolerances.
+  #
+  # Tried best grade first; a lot takes the first grade whose every tolerance
+  # it meets. moisture-margin-pct is an allowance ABOVE the commodity's own
+  # safe moisture, so one set of tiers covers every grain type.
+  #
+  # Two limits sit above these and reject outright regardless of tier:
+  # moisture above the commodity's critical level, and aflatoxin above its
+  # regulatory ceiling. Both are set per grain type, not here.
+  # -------------------------------------------------------------------
+  grading:
+    tiers:
+      A:
+        moisture-margin-pct: 0.0
+        foreign-matter-pct: 1.0
+        broken-grains-pct: 2.0
+        insect-damage-pct: 0.5
+        mould-damage-pct: 0.5
+        aflatoxin-ppb: 4.0
+        test-weight-ratio: 0.97
+      B:
+        moisture-margin-pct: 1.0
+        foreign-matter-pct: 2.0
+        broken-grains-pct: 4.0
+        insect-damage-pct: 1.5
+        mould-damage-pct: 1.0
+        aflatoxin-ppb: 10.0
+        test-weight-ratio: 0.94
+      C:
+        moisture-margin-pct: 2.5
+        foreign-matter-pct: 4.0
+        broken-grains-pct: 7.0
+        insect-damage-pct: 3.0
+        mould-damage-pct: 2.0
+        aflatoxin-ppb: 20.0
+        test-weight-ratio: 0.90
+
+  # -------------------------------------------------------------------
+  # Spoilage risk model.
+  #
+  # The two halving constants encode the standard rules of thumb for stored
+  # grain: safe storage time roughly halves per percentage point of moisture
+  # above the safe level, and roughly halves again per 5 degrees Celsius above
+  # the safe temperature. Retune them against local storage trial data.
+  # -------------------------------------------------------------------
+  spoilage:
+    moisture-halving-points: 1.0
+    temperature-halving-degrees: 5.0
+    max-shelf-life-extension-factor: 1.5
+    reading-freshness-days: 14
+    stale-penalty-ratio: 0.40
+    unmeasured-penalty-ratio: 0.50
+    uninspected-penalty-ratio: 0.50
+    trend-window-size: 5
+    trend-alert-pct-per-week: 0.5
+    reference-mould-damage-pct: 2.0
+    reference-insect-damage-pct: 3.0
+    sweep-enabled: true
+    sweep-batch-size: 200
+    # Every six hours, on the hour.
+    sweep-cron: "0 0 */6 * * *"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  flyway:
+    # Demo lots, readings, and inspections, kept out of the production path.
+    locations: classpath:db/migration,classpath:db/demo
+
+logging:
+  level:
+    com.warehouse.grain: DEBUG
