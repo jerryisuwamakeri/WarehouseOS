@@ -132,7 +132,7 @@ GRANT ALL PRIVILEGES ON grain_wms_test.* TO 'grain_app'@'localhost';
 
 ---
 
-## Before going live
+## Notes
 
 - Change every seeded password and set a real `JWT_SECRET` (32+ bytes)
 - Lock down `/swagger-ui.html` and `/v3/api-docs` — currently public
