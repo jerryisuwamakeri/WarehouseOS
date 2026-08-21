@@ -33,13 +33,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * Quality inspection and grading.
- *
- * <p>Recording an inspection is restricted to inspectors and above, because it
- * is what moves a lot out of quarantine and sets the grade the dispatch rules
- * then trust.
- */
+/** Quality inspection and grading. */
 @RestController
 @RequestMapping("/api/lots/{lotId}/inspections")
 @RequiredArgsConstructor

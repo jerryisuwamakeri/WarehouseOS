@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Stable pagination envelope. Spring's own Page serialisation is not part of
- * its API contract, so responses use this shape instead.
+ * Stable pagination envelope. Spring's own Page serialisation is not part of its API contract, so
+ * responses use this shape instead.
  */
 public record PageResponse<T>(
         List<T> content,

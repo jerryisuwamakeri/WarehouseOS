@@ -51,7 +51,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authentication);
         } catch (UsernameNotFoundException ex) {
-            // Token references a user that has since been removed; stay anonymous.
             logger.debug("Token subject no longer exists: " + username);
         }
     }

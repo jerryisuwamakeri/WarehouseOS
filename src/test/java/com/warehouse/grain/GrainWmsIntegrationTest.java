@@ -49,16 +49,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * End-to-end tests over the real services and a real MySQL schema.
- *
- * <p>These cover what the unit tests cannot: that quantity changes, bin
- * occupancy, and the ledger stay in agreement, and that reservations behave
- * correctly across allocation and dispatch.
- *
- * <p>Each test runs in a transaction that is rolled back afterwards, so the
- * seeded reference data from the Flyway migrations is the only starting state.
- *
- * <p>Requires a reachable MySQL instance; see {@code application-test.yml}.
+ * End-to-end tests over the services and a MySQL schema built by the Flyway migrations.
+ * Each test runs in a transaction that is rolled back afterwards.
+ * Requires a reachable MySQL instance; see {@code application-test.yml}.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -231,7 +224,6 @@ class GrainWmsIntegrationTest {
                     new BigDecimal("12.5"), new BigDecimal("17.0"));
             LocalDate optimisticExpiry = lot.getExpiryDate();
 
-            // The lab finds it considerably wetter than the intake probe did.
             inspect(lot, "15.5", "1.0", "2.0", "0.5", "0.5", "3.0");
 
             assertThat(lot.getExpiryDate()).isBefore(optimisticExpiry);
@@ -312,7 +304,7 @@ class GrainWmsIntegrationTest {
         }
 
         @Test
-        @DisplayName("a preview reports a shortfall rather than pretending stock exists")
+        @DisplayName("a preview reports the shortfall when stock cannot cover the request")
         void shortfallIsReported() {
             availableLot(new BigDecimal("5000"), 10, SAFE_MOISTURE, SAFE_TEMPERATURE);
 
@@ -345,7 +337,6 @@ class GrainWmsIntegrationTest {
             assertThat(outcome.shortfallKg()).isEqualByComparingTo("0");
             assertThat(order.getStatus()).isEqualTo(DispatchStatus.ALLOCATED);
 
-            // Reserved, but still physically present.
             assertThat(lot.getQuantityKg()).isEqualByComparingTo("40000");
             assertThat(lot.getReservedQuantityKg()).isEqualByComparingTo("25000");
             assertThat(lot.availableQuantityKg()).isEqualByComparingTo("15000");
@@ -363,7 +354,6 @@ class GrainWmsIntegrationTest {
             DispatchOrder second = newOrder(new BigDecimal("25000"), PickingStrategy.FEFO);
             AllocationOutcome outcome = dispatchService.allocate(second.getId());
 
-            // Only the 5000 kg the first order left behind is available.
             assertThat(outcome.allocatedKg()).isEqualByComparingTo("5000");
             assertThat(outcome.shortfallKg()).isEqualByComparingTo("20000");
             assertThat(second.getStatus()).isEqualTo(DispatchStatus.PARTIALLY_ALLOCATED);
@@ -591,7 +581,7 @@ class GrainWmsIntegrationTest {
                 moisture, temperature, null));
     }
 
-    /** Receives a lot and inspects it clean, so it is graded and pickable. */
+    /** Receives a lot and inspects it clean so it is graded and pickable. */
     private GrainLot availableLot(BigDecimal quantityKg, int daysAgo,
                                   BigDecimal moisture, BigDecimal temperature) {
         GrainLot lot = receive(quantityKg, daysAgo, moisture, temperature);

@@ -15,8 +15,6 @@ import java.util.List;
 
 public interface StockMovementRepository extends JpaRepository<StockMovement, Long> {
 
-    // Ledger responses name the lot and both bins, and are mapped after the
-    // transaction closes, so the whole graph is fetched in one query.
     @EntityGraph(attributePaths = {"grainLot", "fromBin", "toBin"})
     Page<StockMovement> findByGrainLotIdOrderByOccurredAtDescIdDesc(Long lotId, Pageable pageable);
 
@@ -31,8 +29,8 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, Lo
             Instant from, Instant to, Pageable pageable);
 
     /**
-     * Balance of a lot as at a past instant, reconstructed from the ledger.
-     * Returns null when the lot had no movements by then.
+     * Balance of a lot as at a past instant, reconstructed from the ledger. Returns null when the
+     * lot had no movements by then.
      */
     @Query("""
             select m.balanceAfterKg from StockMovement m

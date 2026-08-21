@@ -39,15 +39,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Dispatch orders and their pick lists.
- *
- * <p>Fulfilment is two steps on purpose. <b>Allocation</b> reserves stock
- * against specific lots without moving anything, producing a pick list that can
- * be reviewed, printed, or released. <b>Dispatch</b> turns those reservations
- * into ledger movements when the grain actually leaves. Splitting them means a
- * planning decision never silently changes physical stock.
- */
+/** Dispatch orders and their pick lists. */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -104,12 +96,7 @@ public class DispatchService {
         return saved;
     }
 
-    /**
-     * Builds and reserves a pick list for the order's outstanding quantity.
-     *
-     * <p>Safe to re-run: it only ever allocates what is still outstanding, so
-     * an order left short by thin stock can be topped up once more arrives.
-     */
+    /** Builds and reserves a pick list for the order's outstanding quantity. */
     @Transactional
     public AllocationOutcome allocate(Long orderId) {
         DispatchOrder order = orderRepository.findByIdForUpdate(orderId)
@@ -154,8 +141,6 @@ public class DispatchService {
 
             DispatchAllocation allocation = byLotId.get(lot.getId());
             if (allocation != null) {
-                // Same lot picked again on a re-run: grow the existing line
-                // rather than violating the one-line-per-lot constraint.
                 allocation.setAllocatedQuantityKg(
                         allocation.getAllocatedQuantityKg().add(line.quantityKg()));
                 allocation.refreshStatus();
@@ -183,13 +168,7 @@ public class DispatchService {
         return new AllocationOutcome(order, allocated, shortfall, lines.size());
     }
 
-    /**
-     * Ships reserved stock.
-     *
-     * <p>With no lines specified, everything currently reserved on the order is
-     * shipped. Naming lines allows a partial load, which is normal when a truck
-     * fills before the order does.
-     */
+    /** Ships reserved stock. */
     @Transactional
     public DispatchOrder dispatch(Long orderId, DispatchCommand command) {
         DispatchOrder order = orderRepository.findByIdForUpdate(orderId)
@@ -243,8 +222,6 @@ public class DispatchService {
                     .orElseThrow(() -> ResourceNotFoundException.of(
                             "Grain lot", allocation.getGrainLot().getId()));
 
-            // Free the reservation before reducing the balance, so the lot's
-            // available quantity never dips below zero mid-operation.
             lot.releaseReservation(quantity);
             ledger.record(new MovementCommand(lot, MovementType.DISPATCH, quantity.negate(),
                     lot.getStorageBin(), null, REFERENCE_TYPE, order.getId(),
@@ -313,12 +290,7 @@ public class DispatchService {
     // Queries
     // -----------------------------------------------------------------
 
-    /**
-     * Shows which lots an order would draw on, without reserving anything.
-     *
-     * <p>Useful for comparing FIFO against FEFO before committing, and for
-     * answering "can we actually fill this?" during order taking.
-     */
+    /** Shows which lots an order would draw on, without reserving anything. */
     @Transactional(readOnly = true)
     public PickListPreview previewPickList(PreviewRequest request) {
         GrainType grainType = grainTypeRepository.findById(request.grainTypeId())
@@ -353,13 +325,7 @@ public class DispatchService {
         return orderRepository.findWithAllocations(orderId);
     }
 
-    /**
-     * Reloads an order with everything a response names.
-     *
-     * <p>Write operations commit before the response is assembled, and
-     * open-session-in-view is off, so the graph is re-read rather than left to
-     * lazy loading that would fail outside the transaction.
-     */
+    /** Reloads an order with everything a response names. */
     @Transactional(readOnly = true)
     public DispatchOrder reloadForResponse(Long orderId) {
         return orderRepository.findWithAllocations(orderId)

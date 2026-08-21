@@ -13,11 +13,9 @@ spring:
       connection-timeout: 20000
 
   jpa:
-    # Flyway owns the schema. Hibernate only validates that the entities still
-    # match it, so a missed migration fails at startup instead of at runtime.
+    # Flyway owns the schema; Hibernate only validates the entities against it.
     hibernate:
       ddl-auto: validate
-    # Lazy loading outside a transaction hides N+1 queries in the view layer.
     open-in-view: false
     properties:
       hibernate:
@@ -78,23 +76,16 @@ app:
 
   security:
     jwt:
-      # Override in every deployed environment. Must be at least 32 bytes.
+      # Must be at least 32 bytes. Override in every deployed environment.
       secret: ${JWT_SECRET:change-me-in-production-this-is-a-development-only-secret}
       issuer: grain-wms
       access-token-ttl: 8h
       refresh-token-ttl: 7d
 
-  # -------------------------------------------------------------------
-  # Quality grading tolerances.
-  #
-  # Tried best grade first; a lot takes the first grade whose every tolerance
-  # it meets. moisture-margin-pct is an allowance ABOVE the commodity's own
-  # safe moisture, so one set of tiers covers every grain type.
-  #
-  # Two limits sit above these and reject outright regardless of tier:
-  # moisture above the commodity's critical level, and aflatoxin above its
-  # regulatory ceiling. Both are set per grain type, not here.
-  # -------------------------------------------------------------------
+  # Grading tolerances, evaluated best grade first. A lot takes the first grade
+  # whose every tolerance it meets, otherwise REJECT.
+  # moisture-margin-pct is an allowance above the commodity's safe_moisture_pct.
+  # Critical moisture and the aflatoxin ceiling are per grain type, not set here.
   grading:
     tiers:
       A:
@@ -122,14 +113,9 @@ app:
         aflatoxin-ppb: 20.0
         test-weight-ratio: 0.90
 
-  # -------------------------------------------------------------------
-  # Spoilage risk model.
-  #
-  # The two halving constants encode the standard rules of thumb for stored
-  # grain: safe storage time roughly halves per percentage point of moisture
-  # above the safe level, and roughly halves again per 5 degrees Celsius above
-  # the safe temperature. Retune them against local storage trial data.
-  # -------------------------------------------------------------------
+  # Spoilage risk model. Allowable storage time halves per moisture-halving-points
+  # above safe moisture, and again per temperature-halving-degrees above safe
+  # temperature. Retune against local storage trial data.
   spoilage:
     moisture-halving-points: 1.0
     temperature-halving-degrees: 5.0
@@ -155,8 +141,7 @@ spring:
 
 app:
   demo-data:
-    # Seeds a spread of lots through the normal services on first start.
-    # Skipped automatically once the database holds any lot.
+    # Seeds sample lots on first start. Skipped once the database holds any lot.
     enabled: true
 
 logging:

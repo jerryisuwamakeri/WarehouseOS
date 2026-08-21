@@ -30,13 +30,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Runs the spoilage model against stored lots and records the result.
- *
- * <p>Assembling the model's input is the bulk of the work: current condition
- * comes from the lot, quality indicators from its latest inspection, and the
- * moisture trend from its recent readings.
- */
+/** Runs the spoilage model against stored lots and records the result. */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -59,8 +53,8 @@ public class SpoilageAssessmentService {
     }
 
     /**
-     * Scores a lot, stores the assessment, and copies the headline figures onto
-     * the lot so inventory screens can filter on risk without a join.
+     * Scores a lot, stores the assessment, and copies the headline figures onto the lot so
+     * inventory screens can filter on risk without a join.
      */
     @Transactional
     public SpoilageAssessment assess(GrainLot lot, AssessmentTrigger trigger) {
@@ -94,8 +88,8 @@ public class SpoilageAssessmentService {
     }
 
     /**
-     * Re-scores the lots whose assessments are most out of date. Lots that have
-     * never been assessed are taken first.
+     * Re-scores the lots whose assessments are most out of date. Lots that have never been assessed
+     * are taken first.
      */
     @Transactional
     public int sweep() {
@@ -108,7 +102,6 @@ public class SpoilageAssessmentService {
                 assess(lot, AssessmentTrigger.SCHEDULED);
                 assessed++;
             } catch (RuntimeException ex) {
-                // One bad lot must not stop the sweep.
                 log.error("Spoilage assessment failed for lot {}", lot.getLotCode(), ex);
             }
         }
@@ -177,8 +170,6 @@ public class SpoilageAssessmentService {
         try {
             return objectMapper.writeValueAsString(evaluation.factors());
         } catch (JsonProcessingException ex) {
-            // The breakdown is explanatory, not load-bearing: never fail an
-            // assessment because it could not be serialised.
             log.error("Could not serialise spoilage factors", ex);
             return "[]";
         }

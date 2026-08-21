@@ -10,7 +10,6 @@ import java.util.Optional;
 
 public interface SpoilageAssessmentRepository extends JpaRepository<SpoilageAssessment, Long> {
 
-    // The lot is named in every response and mapped outside the transaction.
     @EntityGraph(attributePaths = "grainLot")
     Page<SpoilageAssessment> findByGrainLotIdOrderByAssessedAtDesc(Long lotId, Pageable pageable);
 

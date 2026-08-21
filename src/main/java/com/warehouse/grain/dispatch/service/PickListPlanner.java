@@ -15,41 +15,24 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * Chooses which lots satisfy a requested quantity, and in what order.
- *
- * <p>The ordering is the whole point of the two strategies:
- *
- * <ul>
- *   <li><b>FIFO</b> picks the oldest intake first. It keeps stock rotating and
- *       matches how most contracts describe delivery.</li>
- *   <li><b>FEFO</b> picks the earliest expiry first. For grain this is usually
- *       the better choice, because expiry here is derived from moisture and
- *       temperature rather than from age alone: a wet lot received this week
- *       can be closer to spoiling than a dry lot received last season.</li>
- * </ul>
- *
- * <p>Candidate rows are locked for the duration of the transaction, so two
- * concurrent allocations cannot both promise the same kilograms.
- */
+/** Chooses which lots satisfy a requested quantity, and in what order. */
 @Component
 @RequiredArgsConstructor
 public class PickListPlanner {
 
     /**
-     * Upper bound on lots considered for one order. A pick list longer than
-     * this is impractical to execute on the floor, and the cap keeps the locked
-     * row set bounded.
+     * Upper bound on lots considered for one order. A pick list longer than this is impractical to
+     * execute on the floor, and the cap keeps the locked row set bounded.
      */
     private static final int MAX_CANDIDATE_LOTS = 200;
 
     private final GrainLotRepository lotRepository;
 
     /**
-     * Builds a pick list covering as much of {@code requestedQuantityKg} as the
-     * available stock allows.
+     * Builds a pick list covering as much of {@code requestedQuantityKg} as the available stock
+     * allows.
      *
-     * @return the chosen lines, in pick order; may be short of the request
+     * @return the chosen lines, in pick order
      */
     public List<PickLine> plan(PickRequest request, LocalDate today) {
         List<GrainLot> candidates = fetchCandidates(request, today);
@@ -92,13 +75,7 @@ public class PickListPlanner {
                         grades, request.includeExpired(), today, limit);
     }
 
-    /**
-     * Grades at or above the requested floor.
-     *
-     * <p>Returns null when no floor was given, which the query reads as "any
-     * grade". Rejected and ungraded lots are never returned: neither is fit to
-     * leave the site.
-     */
+    /** Grades at or above the requested floor. */
     private Collection<GrainGrade> acceptableGrades(GrainGrade minimumGrade) {
         if (minimumGrade == null) {
             return null;
@@ -114,9 +91,7 @@ public class PickListPlanner {
      * @param startingSequence  first pick number to assign, so re-running
      *                          allocation on a partly filled order continues the
      *                          existing numbering
-     * @param reserveOnly       true when the plan will actually reserve stock, in
-     *                          which case candidate rows are locked; false for a
-     *                          preview, which must not block anyone
+     * @param reserveOnly       true to lock candidate rows for reservation, false for a preview
      */
     public record PickRequest(
             Long grainTypeId,

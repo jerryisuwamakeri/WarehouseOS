@@ -15,8 +15,8 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Identity and creation timestamp. Extended by append-only records
- * (readings, inspections, assessments, movements) that are never updated.
+ * Identity and creation timestamp. Extended by append-only records (readings, inspections,
+ * assessments, movements) that are never updated.
  */
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
@@ -40,8 +40,6 @@ public abstract class BaseEntity {
         if (!(other instanceof BaseEntity that)) {
             return false;
         }
-        // Unsaved entities are only ever equal to themselves, which the
-        // identity check above already covers.
         return id != null && Objects.equals(id, that.getId());
     }
 

@@ -42,14 +42,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Dispatch orders and FIFO/FEFO pick lists.
- *
- * <p>The flow is: create an order, allocate against it to reserve stock, then
- * dispatch to ship what is reserved. {@code /pick-list-preview} runs the same
- * planner without reserving anything, which is the quickest way to compare FIFO
- * against FEFO or to answer whether an order can be filled at all.
- */
+/** Dispatch orders and FIFO/FEFO pick lists. */
 @RestController
 @RequestMapping("/api/dispatch-orders")
 @RequiredArgsConstructor
@@ -138,13 +131,7 @@ public class DispatchController {
         return PickListPreviewResponse.from(dispatchService.previewPickList(request.toRequest()));
     }
 
-    /**
-     * Reloads an order with its pick list before mapping it.
-     *
-     * <p>Write operations commit before the response is built and
-     * open-session-in-view is off, so the allocation graph is fetched
-     * explicitly rather than left to lazy initialisation.
-     */
+    /** Reloads an order with its pick list before mapping it. */
     private OrderDetailResponse detailOf(Long orderId) {
         return OrderDetailResponse.from(dispatchService.reloadForResponse(orderId));
     }

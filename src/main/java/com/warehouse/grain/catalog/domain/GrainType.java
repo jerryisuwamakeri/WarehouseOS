@@ -10,13 +10,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
-/**
- * A stored commodity together with the agronomic thresholds that govern it.
- *
- * <p>These thresholds are the single source of truth for both grading and
- * spoilage scoring, so changing them here changes how every lot of that
- * commodity is judged from the next assessment onwards.
- */
+/** A stored commodity together with the agronomic thresholds that govern it. */
 @Entity
 @Table(name = "grain_types")
 @Getter

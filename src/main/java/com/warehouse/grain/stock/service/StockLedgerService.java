@@ -17,18 +17,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * The only place a lot's quantity changes.
- *
- * <p>Every change is applied to the lot, reflected in the holding bin's
- * occupancy, and written to the ledger in one transaction, so the three can
- * never disagree. Callers hand in a signed delta; the ledger row records the
- * resulting balance so historical positions can be read back directly.
- *
- * <p>A lot occupies exactly one bin. Moving part of a lot elsewhere means
- * splitting it first, which is why {@link MovementType#TRANSFER} always carries
- * the whole lot and leaves the quantity untouched.
- */
+/** The only place a lot's quantity changes. */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -142,8 +131,7 @@ public class StockLedgerService {
     }
 
     /**
-     * Balance of a lot as it stood at a past instant, read from the ledger
-     * rather than recomputed.
+     * Balance of a lot as it stood at a past instant, read from the ledger rather than recomputed.
      *
      * @return the balance, or null if the lot had no movements by then
      */

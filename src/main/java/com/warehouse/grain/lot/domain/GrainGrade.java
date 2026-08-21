@@ -1,11 +1,6 @@
 package com.warehouse.grain.lot.domain;
 
-/**
- * Quality grade assigned to a lot, best first.
- *
- * <p>{@link #rank()} makes the ordering explicit so that "at least grade B"
- * comparisons do not depend on {@code Enum.ordinal()}.
- */
+/** Quality grade assigned to a lot, best first. */
 public enum GrainGrade {
 
     /** Premium: clean, dry, minimal damage. Suitable for any outlet. */
@@ -17,7 +12,7 @@ public enum GrainGrade {
     /** Feed grade: noticeable damage, restricted outlets. */
     C(3),
 
-    /** Fails minimum standards; must not be dispatched for consumption. */
+    /** Fails minimum standards and is not dispatchable. */
     REJECT(4),
 
     /** Awaiting first inspection. */

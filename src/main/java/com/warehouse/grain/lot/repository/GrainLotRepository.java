@@ -22,12 +22,7 @@ public interface GrainLotRepository extends JpaRepository<GrainLot, Long>, JpaSp
 
     Optional<GrainLot> findByLotCode(String lotCode);
 
-    /**
-     * Loads a lot with every association a detail response names.
-     *
-     * <p>Open-session-in-view is off, so responses are assembled after the
-     * transaction closes. Anything the DTO touches has to be fetched here.
-     */
+    /** Loads a lot with every association a detail response names. */
     @EntityGraph(attributePaths = {"grainType", "warehouse", "storageBin", "supplier"})
     Optional<GrainLot> findWithDetailsById(Long id);
 
@@ -37,9 +32,8 @@ public interface GrainLotRepository extends JpaRepository<GrainLot, Long>, JpaSp
     boolean existsByLotCode(String lotCode);
 
     /**
-     * Locks a single lot for update. Used by every operation that changes
-     * quantity, so that concurrent dispatches cannot both read the same
-     * balance and each subtract from it.
+     * Locks a single lot for update. Used by every operation that changes quantity, so that
+     * concurrent dispatches cannot both read the same balance and each subtract from it.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select l from GrainLot l where l.id = :id")
@@ -48,10 +42,6 @@ public interface GrainLotRepository extends JpaRepository<GrainLot, Long>, JpaSp
     // -----------------------------------------------------------------
     // Pick-list candidates
     //
-    // Both queries filter on free quantity rather than total quantity, so a
-    // lot already fully reserved by another order is never offered twice.
-    // The PESSIMISTIC_WRITE lock holds the candidate rows for the duration of
-    // the allocating transaction.
     // -----------------------------------------------------------------
 
     /** FIFO: oldest intake first, ties broken by lot id for a stable order. */
@@ -95,10 +85,6 @@ public interface GrainLotRepository extends JpaRepository<GrainLot, Long>, JpaSp
     // -----------------------------------------------------------------
     // Pick-list preview
     //
-    // Same ordering as the allocating queries but without the lock: a preview
-    // reserves nothing, so holding rows would block real work for no reason.
-    // These also run inside read-only transactions, where MySQL rejects
-    // SELECT ... FOR UPDATE outright.
     // -----------------------------------------------------------------
 
     @Query("""

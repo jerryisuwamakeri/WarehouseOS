@@ -23,7 +23,6 @@ public interface DispatchOrderRepository extends JpaRepository<DispatchOrder, Lo
 
     boolean existsByOrderCode(String orderCode);
 
-    // List rows name the commodity and site.
     @EntityGraph(attributePaths = {"grainType", "warehouse"})
     Page<DispatchOrder> findByStatusInOrderByRequiredByAsc(
             Collection<DispatchStatus> statuses, Pageable pageable);
@@ -34,9 +33,9 @@ public interface DispatchOrderRepository extends JpaRepository<DispatchOrder, Lo
     Optional<DispatchOrder> findByIdForUpdate(@Param("id") Long id);
 
     /**
-     * Loads an order with everything a detail response names, including the bin
-     * each picked lot sits in. Responses are assembled after the transaction
-     * closes, so none of it may be left to lazy loading.
+     * Loads an order with everything a detail response names, including the bin each picked lot
+     * sits in. Responses are assembled after the transaction closes, so none of it may be left to
+     * lazy loading.
      */
     @Query("""
             select distinct o from DispatchOrder o

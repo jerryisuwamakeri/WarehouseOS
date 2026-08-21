@@ -36,12 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Grain lots: the inventory itself, and every operation that changes it.
- *
- * <p>Reads are open to any authenticated user. Operations that move or write
- * off stock are restricted to warehouse managers and administrators.
- */
+/** Grain lots: the inventory itself, and every operation that changes it. */
 @RestController
 @RequestMapping("/api/lots")
 @RequiredArgsConstructor
@@ -177,13 +172,7 @@ public class LotController {
         return detailOf(lotService.release(id, command));
     }
 
-    /**
-     * Re-reads a lot through the detail fetch before mapping it.
-     *
-     * <p>Write operations commit before the response is built, and
-     * open-session-in-view is off, so the associations a detail response names
-     * have to be loaded explicitly rather than left to lazy initialisation.
-     */
+    /** Re-reads a lot through the detail fetch before mapping it. */
     private LotDetailResponse detailOf(com.warehouse.grain.lot.domain.GrainLot lot) {
         return LotDetailResponse.from(lotService.requireLot(lot.getId()));
     }

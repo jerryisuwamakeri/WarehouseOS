@@ -41,7 +41,6 @@ public class AuthService {
             authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.username(), request.password()));
         } catch (AuthenticationException ex) {
-            // Deliberately uniform: never reveal whether the username exists.
             log.info("Failed login attempt for username '{}'", request.username());
             throw new BadCredentialsException("Invalid username or password");
         }

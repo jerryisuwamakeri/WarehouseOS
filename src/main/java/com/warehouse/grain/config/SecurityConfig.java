@@ -72,13 +72,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder(10);
     }
 
-    /**
-     * Username and password authentication over the application's users table.
-     *
-     * <p>Built as a {@link ProviderManager} rather than exposing the provider as
-     * its own bean: a stray {@code AuthenticationProvider} bean would suppress
-     * Spring Security's own user-details wiring and is easy to misread later.
-     */
+    /** Username and password authentication over the application's users table. */
     @Bean
     public AuthenticationManager authenticationManager() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();

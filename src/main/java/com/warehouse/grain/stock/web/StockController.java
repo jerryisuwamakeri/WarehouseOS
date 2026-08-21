@@ -21,13 +21,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * The stock ledger.
- *
- * <p>Read-only by design. Movements are written as a side effect of the
- * operations that cause them, never posted directly, so the ledger cannot
- * disagree with the lot balances it explains.
- */
+/** The stock ledger. */
 @RestController
 @RequestMapping("/api/stock")
 @RequiredArgsConstructor

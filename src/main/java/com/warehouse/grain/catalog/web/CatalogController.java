@@ -32,9 +32,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Reference data. Reads are open to any authenticated user because every screen
- * needs them; writes are restricted to administrators, since changing a grain
- * type's thresholds re-grades every future inspection of that commodity.
+ * Reference data. Reads are open to any authenticated user because every screen needs them; writes
+ * are restricted to administrators, since changing a grain type's thresholds re-grades every future
+ * inspection of that commodity.
  */
 @RestController
 @RequestMapping("/api")

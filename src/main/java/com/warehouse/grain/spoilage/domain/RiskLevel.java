@@ -1,11 +1,6 @@
 package com.warehouse.grain.spoilage.domain;
 
-/**
- * Spoilage risk band derived from the 0-100 composite score.
- *
- * <p>The bands are deliberately coarse: operators act on the band, and the
- * score only breaks ties when ranking lots within a band.
- */
+/** Spoilage risk band derived from the 0-100 composite score. */
 public enum RiskLevel {
 
     /** Conditions are within safe limits. Routine monitoring only. */

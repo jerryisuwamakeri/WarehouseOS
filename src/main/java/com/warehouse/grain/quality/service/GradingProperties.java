@@ -9,23 +9,15 @@ import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Tolerances for each quality grade.
- *
- * <p>Held in configuration rather than code because trade standards differ by
- * market and by contract; a deployment can retune them without a rebuild.
- * Moisture limits are expressed as an allowance <em>above</em> the commodity's
- * safe moisture, so one tier definition works for every grain type.
- */
+/** Tolerances for each quality grade. */
 @ConfigurationProperties(prefix = "app.grading")
 @Getter
 @Setter
 public class GradingProperties {
 
     /**
-     * Tolerances keyed by grade. Evaluated best grade first; a lot takes the
-     * first grade whose every tolerance it satisfies, and is rejected if it
-     * satisfies none.
+     * Tolerances keyed by grade. Evaluated best grade first; a lot takes the first grade whose
+     * every tolerance it satisfies, and is rejected if it satisfies none.
      */
     private Map<GrainGrade, Tier> tiers = new LinkedHashMap<>();
 
@@ -47,8 +39,8 @@ public class GradingProperties {
         private BigDecimal aflatoxinPpb = BigDecimal.ZERO;
 
         /**
-         * Minimum measured test weight as a fraction of the commodity's
-         * reference bulk density. Skipped when either value is unknown.
+         * Minimum measured test weight as a fraction of the commodity's reference bulk density.
+         * Skipped when either value is unknown.
          */
         private BigDecimal testWeightRatio = new BigDecimal("0.90");
     }

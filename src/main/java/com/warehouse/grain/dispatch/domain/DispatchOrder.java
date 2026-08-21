@@ -25,12 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A customer request for a quantity of one commodity, together with the pick
- * list produced for it.
- *
- * <p>Allocation reserves stock on lots without moving it; dispatch turns those
- * reservations into stock movements. Keeping the two steps apart lets a pick
- * list be reviewed, and released, before anything physically leaves.
+ * A customer request for a quantity of one commodity, together with the pick list produced for it.
  */
 @Entity
 @Table(name = "dispatch_orders")

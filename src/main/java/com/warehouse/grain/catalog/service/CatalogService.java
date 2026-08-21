@@ -190,8 +190,8 @@ public class CatalogService {
     }
 
     /**
-     * Takes a bin out of service. Refused while grain is still in it, because a
-     * decommissioned bin holding stock would silently strand that stock.
+     * Takes a bin out of service. Refused while grain is still in it, because a decommissioned bin
+     * holding stock would silently strand that stock.
      */
     @Transactional
     public StorageBin changeBinStatus(Long id, BinStatus status) {

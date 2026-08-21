@@ -15,8 +15,8 @@ import java.time.Duration;
 public class JwtProperties {
 
     /**
-     * HMAC signing key. Must be at least 32 bytes for HS256; supply a real
-     * secret through the environment in every deployed environment.
+     * HMAC signing key. Must be at least 32 bytes for HS256; supply a real secret through the
+     * environment in every deployed environment.
      */
     @NotBlank
     private String secret;

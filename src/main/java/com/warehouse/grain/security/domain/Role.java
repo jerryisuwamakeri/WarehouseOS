@@ -1,9 +1,8 @@
 package com.warehouse.grain.security.domain;
 
 /**
- * Application roles. Persisted by name without the {@code ROLE_} prefix;
- * the prefix is added when building Spring Security authorities so that
- * {@code hasRole(...)} expressions read naturally.
+ * Application roles. Persisted by name without the {@code ROLE_} prefix; the prefix is added when
+ * building Spring Security authorities so that {@code hasRole(...)} expressions read naturally.
  */
 public enum Role {
 

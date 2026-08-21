@@ -1,8 +1,7 @@
 package com.warehouse.grain.spoilage.domain;
 
 /**
- * The independently weighted inputs to the spoilage score. Weights sum to 100
- * so that a factor's contribution reads directly as points out of the total.
+ * Weighted inputs to the spoilage score. Weights sum to 100.
  */
 public enum RiskFactor {
 

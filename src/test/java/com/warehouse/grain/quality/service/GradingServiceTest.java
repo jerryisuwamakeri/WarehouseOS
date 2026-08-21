@@ -17,10 +17,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Tests for the grading rules engine, using the same tier tolerances shipped in
- * {@code application.yml} so the tests track the real configuration.
- */
+/** Tests for the grading rules engine, using the tier tolerances from application.yml. */
 class GradingServiceTest {
 
     private GradingService gradingService;
@@ -80,7 +77,6 @@ class GradingServiceTest {
         @Test
         @DisplayName("the worst single measurement decides the grade")
         void worstMeasurementDecides() {
-            // Everything is grade-A clean except the mould, which is a C.
             GradingResult result = gradingService.grade(maize, measurements(
                     "13.0", "0.3", "1.0", "0.1", "1.9", "1.0", "72.0"));
 

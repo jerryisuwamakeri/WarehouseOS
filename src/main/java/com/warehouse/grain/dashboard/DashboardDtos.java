@@ -39,9 +39,8 @@ public final class DashboardDtos {
     }
 
     /**
-     * @param unassessedLots  lots never scored; reported apart from LOW because
-     *                        "not looked at" is not the same as "looks fine"
-     * @param needsActionLots HIGH and CRITICAL combined, the number worth acting on
+     * @param unassessedLots  lots that have never been scored
+     * @param needsActionLots HIGH and CRITICAL combined
      */
     public record RiskBreakdown(
             List<RiskBand> bands,
@@ -65,7 +64,7 @@ public final class DashboardDtos {
             BigDecimal expiringPlanningQuantityKg) {
     }
 
-    /** @param nearlyFullBinCodes bins at 90 percent or more, where intake will start failing */
+    /** @param nearlyFullBinCodes bins at 90 percent utilisation or above */
     public record BinUtilisation(
             int binCount,
             BigDecimal totalCapacityKg,

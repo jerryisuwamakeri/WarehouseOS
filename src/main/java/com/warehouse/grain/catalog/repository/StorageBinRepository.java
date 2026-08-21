@@ -22,9 +22,8 @@ public interface StorageBinRepository extends JpaRepository<StorageBin, Long> {
     List<StorageBin> findAllByWarehouseIdAndStatusOrderByCodeAsc(Long warehouseId, BinStatus status);
 
     /**
-     * Locks the bin row for the duration of the transaction. Occupancy is a
-     * read-modify-write on a shared counter, so concurrent intakes into the
-     * same bin must serialise or the total drifts.
+     * Locks the bin row for the duration of the transaction. Occupancy is a read-modify-write on a
+     * shared counter, so concurrent intakes into the same bin must serialise or the total drifts.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from StorageBin b where b.id = :id")

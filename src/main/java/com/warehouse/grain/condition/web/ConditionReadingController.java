@@ -29,13 +29,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * Moisture and temperature monitoring.
- *
- * <p>Recording is open to operators as well as inspectors: taking readings is
- * routine floor work, and making it harder than necessary is the fastest way to
- * end up with unmonitored lots.
- */
+/** Moisture and temperature monitoring. */
 @RestController
 @RequestMapping("/api/lots/{lotId}/readings")
 @RequiredArgsConstructor

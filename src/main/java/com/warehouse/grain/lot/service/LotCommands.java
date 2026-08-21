@@ -14,13 +14,7 @@ public final class LotCommands {
     private LotCommands() {
     }
 
-    /**
-     * Goods arriving at the weighbridge.
-     *
-     * <p>Moisture and temperature are optional but strongly encouraged: given
-     * at intake, they set a condition-aware expiry date instead of a flat
-     * shelf life, which is what makes FEFO meaningful.
-     */
+    /** Goods arriving at the weighbridge. */
     public record IntakeCommand(
             @NotNull(message = "grainTypeId is required") Long grainTypeId,
             @NotNull(message = "warehouseId is required") Long warehouseId,
@@ -49,13 +43,7 @@ public final class LotCommands {
             @Size(max = 500) String reason) {
     }
 
-    /**
-     * Corrects a lot's quantity after a physical count.
-     *
-     * <p>Takes the counted quantity rather than a delta: that is what the
-     * operator actually has in front of them, and it removes the chance of a
-     * sign error.
-     */
+    /** Corrects a lot's quantity after a physical count. */
     public record AdjustmentCommand(
             @NotNull(message = "countedQuantityKg is required")
             @DecimalMin(value = "0", message = "countedQuantityKg cannot be negative")

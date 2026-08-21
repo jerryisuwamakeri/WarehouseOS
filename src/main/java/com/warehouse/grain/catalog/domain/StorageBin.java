@@ -42,8 +42,8 @@ public class StorageBin extends AuditableEntity {
     private BigDecimal capacityKg;
 
     /**
-     * Running total of grain held here. Kept in step with lot quantities by the
-     * stock service, which updates both inside one transaction.
+     * Running total of grain held here. Kept in step with lot quantities by the stock service,
+     * which updates both inside one transaction.
      */
     @Column(name = "occupied_kg", nullable = false, precision = 14, scale = 3)
     private BigDecimal occupiedKg = BigDecimal.ZERO;

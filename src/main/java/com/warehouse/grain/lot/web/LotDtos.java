@@ -15,13 +15,7 @@ public final class LotDtos {
     private LotDtos() {
     }
 
-    /**
-     * Row shape for inventory listings.
-     *
-     * <p>Carries the derived figures operators actually scan for - free
-     * quantity, days in store, days to expiry - so the client never has to
-     * recompute them and risk drifting from the server's arithmetic.
-     */
+    /** Row shape for inventory listings. */
     public record LotSummaryResponse(
             Long id,
             String lotCode,

@@ -18,13 +18,7 @@ import lombok.Setter;
 
 import java.time.Instant;
 
-/**
- * A point-in-time spoilage risk evaluation of a lot.
- *
- * <p>The per-factor breakdown is kept as JSON rather than columns so the factor
- * set can change without a migration, and so an operator can always see why a
- * lot scored what it did on the day it was scored.
- */
+/** A point-in-time spoilage risk evaluation of a lot. */
 @Entity
 @Table(name = "spoilage_assessments")
 @Getter
@@ -47,8 +41,6 @@ public class SpoilageAssessment extends BaseEntity {
     @Column(name = "risk_level", nullable = false, length = 20)
     private RiskLevel riskLevel;
 
-    // LONGTEXT rather than a JSON column: the breakdown is read back whole and
-    // never queried into, so the portability is worth more than JSON operators.
     @JdbcTypeCode(SqlTypes.LONGVARCHAR)
     @Column(name = "factors_json", nullable = false)
     private String factorsJson;

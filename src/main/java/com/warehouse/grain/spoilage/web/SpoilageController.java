@@ -28,13 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * Spoilage risk scoring.
- *
- * <p>Every response carries the per-factor breakdown, not just the headline
- * score. A number an operator cannot interrogate is a number they will learn to
- * ignore, so "why" travels with "how much" throughout.
- */
+/** Spoilage risk scoring. */
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
@@ -104,7 +98,6 @@ public class SpoilageController {
                 assessment.getTriggeredBy());
     }
 
-    /** The stored breakdown is explanatory: a parse failure must not fail the read. */
     private List<FactorResponse> parseFactors(String json) {
         try {
             List<FactorContribution> contributions = objectMapper.readValue(json,

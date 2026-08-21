@@ -18,13 +18,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/**
- * A formal quality assessment of a lot.
- *
- * <p>Both the grade the rules engine derived and the grade actually applied are
- * stored. They differ only when an inspector overrides the computed result, and
- * keeping both makes those overrides auditable.
- */
+/** A formal quality assessment of a lot. */
 @Entity
 @Table(name = "quality_inspections")
 @Getter

@@ -41,13 +41,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Lifecycle operations on grain lots.
- *
- * <p>Every quantity change is delegated to {@link StockLedgerService} so it
- * lands in the ledger, and every operation that could plausibly change a lot's
- * risk profile re-runs the spoilage assessment before returning.
- */
+/** Lifecycle operations on grain lots. */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -70,13 +64,7 @@ public class LotService {
     // Intake
     // -----------------------------------------------------------------
 
-    /**
-     * Receives a delivery as a new lot.
-     *
-     * <p>The lot starts in quarantine: it is on the books and visible, but not
-     * pickable until a quality inspection clears it. Nothing leaves the site
-     * ungraded that way.
-     */
+    /** Receives a delivery as a new lot. */
     @Transactional
     public GrainLot intake(IntakeCommand command) {
         GrainType grainType = requireGrainType(command.grainTypeId());
@@ -155,19 +143,11 @@ public class LotService {
                 source, destination, REFERENCE_TYPE_LOT, lot.getId(),
                 command.reason(), Instant.now()));
 
-        // A different bin can mean different aeration, which changes the score.
         assessmentService.assess(lot, AssessmentTrigger.MOVEMENT);
         return lot;
     }
 
-    /**
-     * Splits a quantity out of a lot into a new child lot.
-     *
-     * <p>A lot occupies exactly one bin, so this is how part of a delivery is
-     * moved, dispatched, or quarantined separately. The child inherits the
-     * parent's provenance, condition, and grade, and carries a derived code so
-     * the relationship stays visible on paperwork.
-     */
+    /** Splits a quantity out of a lot into a new child lot. */
     @Transactional
     public GrainLot split(Long lotId, SplitCommand command) {
         GrainLot parent = requireLotForUpdate(lotId);
@@ -230,13 +210,7 @@ public class LotService {
     // Corrections and write-offs
     // -----------------------------------------------------------------
 
-    /**
-     * Reconciles a lot to a counted quantity.
-     *
-     * <p>A shortfall is recorded as shrinkage rather than a plain adjustment,
-     * because losing weight in store is a distinct, expected phenomenon worth
-     * reporting on separately from data-entry corrections.
-     */
+    /** Reconciles a lot to a counted quantity. */
     @Transactional
     public GrainLot adjust(Long lotId, AdjustmentCommand command) {
         GrainLot lot = requireLotForUpdate(lotId);
@@ -335,13 +309,7 @@ public class LotService {
     // Queries
     // -----------------------------------------------------------------
 
-    /**
-     * Loads a lot with the associations a response names.
-     *
-     * <p>Also used to re-read after a write operation: the transaction has
-     * committed by the time the response is assembled, and open-session-in-view
-     * is off, so nothing may be left to lazy loading.
-     */
+    /** Loads a lot with the associations a response names. */
     @Transactional(readOnly = true)
     public GrainLot requireLot(Long lotId) {
         return lotRepository.findWithDetailsById(lotId)
@@ -370,13 +338,7 @@ public class LotService {
         return lotRepository.findExpiringBetween(today, today.plusDays(days));
     }
 
-    /**
-     * Recomputes a lot's expiry from its current condition.
-     *
-     * <p>Called after an inspection, so that a lot found wetter than expected
-     * moves up the FEFO queue instead of keeping the optimistic date it was
-     * given at intake.
-     */
+    /** Recomputes a lot's expiry from its current condition. */
     @Transactional
     public void refreshExpiryDate(GrainLot lot) {
         LocalDate revised = deriveExpiryDate(lot, lot.getIntakeDate());
@@ -392,9 +354,8 @@ public class LotService {
     // -----------------------------------------------------------------
 
     /**
-     * Expiry from the allowable storage time at the lot's known condition,
-     * falling back to the commodity's flat shelf life when nothing has been
-     * measured yet.
+     * Expiry from the allowable storage time at the lot's known condition, falling back to the
+     * commodity's flat shelf life when nothing has been measured yet.
      */
     private LocalDate deriveExpiryDate(GrainLot lot, LocalDate from) {
         GrainType grainType = lot.getGrainType();

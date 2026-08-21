@@ -1,6 +1,6 @@
 -- =====================================================================
--- Reference data required for the system to function in any environment.
--- Demo/sample lots live separately under db/demo (dev profile only).
+-- Reference data required in every environment.
+-- Sample lots are seeded separately by DemoDataSeeder under the dev profile.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -9,7 +9,7 @@
 --   manager   / Manager@123
 --   inspector / Inspector@123
 --   operator  / Operator@123
--- These are bootstrap credentials: rotate them before any real deployment.
+-- Bootstrap credentials. Rotate before any deployment.
 -- ---------------------------------------------------------------------
 INSERT INTO users (username, email, password_hash, full_name, enabled, created_at, updated_at) VALUES
     ('admin',     'admin@grainwms.local',     '$2a$10$cKAEGGl9/XaJrIyobFeaA.f5ZGxEfXx0w1WtRHFk2NlpmqFBm8jAq', 'System Administrator', TRUE, NOW(6), NOW(6)),
@@ -28,9 +28,8 @@ SELECT id, 'OPERATOR'          FROM users WHERE username IN ('admin', 'manager',
 
 -- ---------------------------------------------------------------------
 -- Grain types.
--- safe_moisture_pct is the long-term safe storage moisture for the
--- commodity; critical_moisture_pct is the level above which the lot must be
--- dried before binning. Temperatures follow the same safe/critical split.
+-- safe_*     : level at or below which the commodity keeps its full shelf life.
+-- critical_* : level above which the lot is rejected until reconditioned.
 -- ---------------------------------------------------------------------
 INSERT INTO grain_types
     (code, name, safe_moisture_pct, critical_moisture_pct, safe_temperature_c, critical_temperature_c,

@@ -6,15 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.math.BigDecimal;
 
-/**
- * Tuning constants for the spoilage risk model.
- *
- * <p>The defaults encode two long-standing rules of thumb for stored grain:
- * safe storage time roughly halves for each percentage point of moisture above
- * the safe level, and roughly halves again for each 5 degrees Celsius above the
- * safe temperature. Both are approximations, and a site with its own storage
- * trial data should override them.
- */
+/** Tuning constants for the spoilage risk model. */
 @ConfigurationProperties(prefix = "app.spoilage")
 @Getter
 @Setter
@@ -27,9 +19,9 @@ public class SpoilageProperties {
     private BigDecimal temperatureHalvingDegrees = new BigDecimal("5.0");
 
     /**
-     * Ceiling on the credit given to grain held below its safe moisture and
-     * temperature, as a multiple of the commodity's baseline shelf life.
-     * Cold, dry grain keeps longer, but not indefinitely.
+     * Ceiling on the credit given to grain held below its safe moisture and temperature, as a
+     * multiple of the commodity's baseline shelf life. Cold, dry grain keeps longer, but not
+     * indefinitely.
      */
     private BigDecimal maxShelfLifeExtensionFactor = new BigDecimal("1.5");
 

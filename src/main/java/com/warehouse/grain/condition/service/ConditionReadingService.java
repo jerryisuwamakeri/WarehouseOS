@@ -21,13 +21,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * Records moisture and temperature observations against lots.
- *
- * <p>Each reading is kept as history and, when it is the newest one seen for
- * the lot, copied onto the lot as its current condition. Because that current
- * condition drives spoilage scoring, a new reading re-runs the assessment.
- */
+/** Records moisture and temperature observations against lots. */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -127,9 +121,6 @@ public class ConditionReadingService {
 
     /**
      * Copies the reading onto the lot if it is the newest seen so far.
-     *
-     * <p>Back-dated readings are kept as history but must not overwrite a more
-     * recent observation, or a late data entry would make a lot look stale.
      *
      * @return true when the lot's current condition changed
      */

@@ -11,23 +11,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Turns a set of laboratory measurements into a quality grade.
- *
- * <p>Tiers are tried best first. A lot takes the first grade whose every
- * tolerance it meets; if it meets none, it is rejected. Two hard rules sit
- * above the tiers and reject outright, because no amount of good measurements
- * elsewhere makes them acceptable:
- *
- * <ul>
- *   <li>moisture above the commodity's critical level - the lot is unstable
- *       and must be dried before it can be graded at all;</li>
- *   <li>aflatoxin above the commodity's regulatory ceiling.</li>
- * </ul>
- *
- * <p>The result carries the tolerances that held the lot back, so an inspector
- * can see what would have to change for the next grade up.
- */
+/** Turns a set of laboratory measurements into a quality grade. */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -57,8 +41,6 @@ public class GradingService {
                 return new GradingResult(candidate, failuresAtBestMissedTier);
             }
             if (failuresAtBestMissedTier.isEmpty()) {
-                // Keep the failures from the highest grade the lot missed:
-                // those are the ones worth showing the inspector.
                 failuresAtBestMissedTier = failures;
             }
         }
@@ -104,8 +86,6 @@ public class GradingService {
         addIfExceeded(failures, "aflatoxinPpb", m.aflatoxinPpb(), tier.getAflatoxinPpb(),
                 "Aflatoxin above tolerance");
 
-        // Test weight is a floor, not a ceiling, and only checked when both the
-        // measurement and the commodity's reference density are known.
         BigDecimal reference = grainType.getTestWeightKgHl();
         if (m.testWeightKgHl() != null && reference != null && reference.signum() > 0) {
             BigDecimal minimum = reference.multiply(tier.getTestWeightRatio());

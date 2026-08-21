@@ -26,13 +26,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 /**
- * A traceable quantity of one commodity, received on one date from one
- * supplier, held in one bin.
- *
- * <p>A lot is the unit everything else hangs off: condition readings, quality
- * inspections, spoilage assessments, stock movements, and dispatch allocations
- * all reference a lot. Quantity is only ever changed through the stock service
- * so that every change lands in the movement ledger.
+ * A traceable quantity of one commodity, received on one date from one supplier, held in one bin.
  */
 @Entity
 @Table(name = "grain_lots")
@@ -163,12 +157,12 @@ public class GrainLot extends OwnedAuditableEntity {
     }
 
     // -----------------------------------------------------------------
-    // Quantity - call only from the stock service, which writes the ledger
+    // Quantity
     // -----------------------------------------------------------------
 
     /**
-     * Applies a signed quantity change and closes the lot when it empties.
-     * Callers are responsible for recording the corresponding movement.
+     * Applies a signed quantity change and closes the lot when it empties. Callers are responsible
+     * for recording the corresponding movement.
      */
     public void applyQuantityChange(BigDecimal signedQuantity) {
         BigDecimal updated = quantityKg.add(signedQuantity);

@@ -18,13 +18,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/**
- * One moisture/temperature observation for a lot.
- *
- * <p>Append-only. The lot carries a denormalised copy of the most recent
- * values; this table is the history behind them and the basis for trend
- * analysis in the spoilage engine.
- */
+/** One moisture/temperature observation for a lot. */
 @Entity
 @Table(name = "condition_readings")
 @Getter

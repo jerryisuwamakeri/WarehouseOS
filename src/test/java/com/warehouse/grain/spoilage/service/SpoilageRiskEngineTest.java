@@ -22,12 +22,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/**
- * Tests for the spoilage model.
- *
- * <p>The engine is deliberately free of persistence, so every case here is a
- * plain function call with an explicit "today" and "now".
- */
+/** Tests for the spoilage risk model. */
 class SpoilageRiskEngineTest {
 
     /** Maize thresholds, matching the seeded reference data. */
@@ -96,7 +91,6 @@ class SpoilageRiskEngineTest {
                     SAFE_MOISTURE.add(BigDecimal.ONE),
                     SAFE_TEMPERATURE.add(new BigDecimal("5")), TODAY, null));
 
-            // One halving for moisture, another for temperature: a quarter.
             assertThat(both).isCloseTo(SHELF_LIFE_DAYS / 4, within(2));
         }
 
@@ -328,7 +322,7 @@ class SpoilageRiskEngineTest {
         }
 
         @Test
-        @DisplayName("factor weights sum to 100, so points read as a percentage")
+        @DisplayName("factor weights sum to 100")
         void weightsSumToOneHundred() {
             int total = 0;
             for (RiskFactor factor : RiskFactor.values()) {

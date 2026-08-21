@@ -28,14 +28,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
 
-/**
- * Records inspections and applies their outcome to the lot.
- *
- * <p>An inspection does four things beyond storing measurements: it grades the
- * lot, it feeds moisture and temperature into the condition history, it revises
- * the expiry date now that the lot's real condition is known, and it moves the
- * lot out of quarantine when the grade allows.
- */
+/** Records inspections and applies their outcome to the lot. */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -133,13 +126,7 @@ public class QualityInspectionService {
 
     // -----------------------------------------------------------------
 
-    /**
-     * Decides the grade actually applied.
-     *
-     * <p>Inspectors may override the computed grade in either direction, but
-     * never past a regulatory limit: a lot over the aflatoxin ceiling or above
-     * critical moisture stays rejected regardless of who signs it off.
-     */
+    /** Decides the grade actually applied. */
     private GrainGrade resolveAssignedGrade(GrainType grainType, RecordInspectionCommand command,
                                             GradingResult grading, Measurements measurements) {
         GrainGrade override = command.assignedGrade();
@@ -176,12 +163,7 @@ public class QualityInspectionService {
         return tooWet || tooToxic;
     }
 
-    /**
-     * Moves the lot between quarantine, available, and hold based on the grade.
-     *
-     * <p>A rejected lot is put on hold rather than disposed of: the decision to
-     * write off stock belongs to a person, not to a grading rule.
-     */
+    /** Moves the lot between quarantine, available, and hold based on the grade. */
     private void applyGradeToStatus(GrainLot lot, GrainGrade grade) {
         if (grade == GrainGrade.REJECT) {
             lot.setStatus(LotStatus.ON_HOLD);

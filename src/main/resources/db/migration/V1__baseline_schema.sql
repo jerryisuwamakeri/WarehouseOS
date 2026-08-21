@@ -41,7 +41,7 @@ CREATE TABLE warehouses (
     UNIQUE KEY uk_warehouses_code (code)
 ) ENGINE=InnoDB;
 
--- Per-commodity agronomic thresholds. These drive grading and spoilage risk.
+-- Per-commodity thresholds driving grading and spoilage scoring.
 CREATE TABLE grain_types (
     id                        BIGINT        NOT NULL AUTO_INCREMENT,
     code                      VARCHAR(30)   NOT NULL,
@@ -57,7 +57,7 @@ CREATE TABLE grain_types (
     max_aflatoxin_ppb         DECIMAL(8,2)  NOT NULL DEFAULT 10.00,
     -- Baseline shelf life at safe moisture and temperature, used to derive expiry.
     default_shelf_life_days   INT           NOT NULL,
-    -- Reference bulk density, used when converting bin volume to holding capacity.
+    -- Reference bulk density in kg per hectolitre.
     test_weight_kg_hl         DECIMAL(6,2),
     active                    BOOLEAN       NOT NULL DEFAULT TRUE,
     created_at                DATETIME(6)   NOT NULL,
@@ -91,8 +91,7 @@ CREATE TABLE storage_bins (
     name           VARCHAR(160)  NOT NULL,
     bin_type       VARCHAR(30)   NOT NULL,
     capacity_kg    DECIMAL(14,3) NOT NULL,
-    -- Denormalised sum of lot quantities held in this bin. Maintained by the
-    -- movement service inside the same transaction as the movement itself.
+    -- Running total of grain held here, maintained with each stock movement.
     occupied_kg    DECIMAL(14,3) NOT NULL DEFAULT 0,
     aerated        BOOLEAN       NOT NULL DEFAULT FALSE,
     status         VARCHAR(30)   NOT NULL DEFAULT 'AVAILABLE',
@@ -123,15 +122,13 @@ CREATE TABLE grain_lots (
 
     harvest_date            DATE,
     intake_date             DATE          NOT NULL,
-    -- Drives FEFO. Derived at intake from shelf life, and re-derived when a
-    -- quality inspection materially changes the condition of the lot.
+    -- Drives FEFO. Derived from measured condition at intake and after each inspection.
     expiry_date             DATE          NOT NULL,
 
     status                  VARCHAR(30)   NOT NULL,
     grade                   VARCHAR(20),
 
-    -- Latest observed condition, denormalised from condition_readings so that
-    -- inventory listings and risk sweeps do not need a correlated subquery.
+    -- Latest observed condition, denormalised from condition_readings.
     current_moisture_pct    DECIMAL(5,2),
     current_temperature_c   DECIMAL(5,2),
     last_reading_at         DATETIME(6),
@@ -156,7 +153,7 @@ CREATE TABLE grain_lots (
     CONSTRAINT ck_grain_lots_qty        CHECK (quantity_kg >= 0 AND reserved_quantity_kg >= 0)
 ) ENGINE=InnoDB;
 
--- FIFO picking: oldest intake first, within a type/status window.
+-- FIFO picking: oldest intake first.
 CREATE INDEX ix_grain_lots_fifo ON grain_lots (grain_type_id, status, intake_date, id);
 -- FEFO picking: earliest expiry first.
 CREATE INDEX ix_grain_lots_fefo ON grain_lots (grain_type_id, status, expiry_date, id);
@@ -205,7 +202,7 @@ CREATE TABLE quality_inspections (
     test_weight_kg_hl     DECIMAL(6,2),
     -- Grade the rules engine computed from the measurements above.
     computed_grade        VARCHAR(20)   NOT NULL,
-    -- Grade actually assigned; differs only when an inspector overrides.
+    -- Grade applied to the lot; differs from computed_grade only on override.
     assigned_grade        VARCHAR(20)   NOT NULL,
     override_reason       VARCHAR(500),
     inspector             VARCHAR(60)   NOT NULL,
@@ -226,7 +223,7 @@ CREATE TABLE spoilage_assessments (
     assessed_at            DATETIME(6)  NOT NULL,
     score                  INT          NOT NULL,
     risk_level             VARCHAR(20)  NOT NULL,
-    -- Per-factor contributions, serialised as JSON for audit and explanation.
+    -- Per-factor score contributions, serialised as JSON.
     factors_json           LONGTEXT     NOT NULL,
     -- Remaining safe storage days implied by current moisture and temperature.
     allowable_storage_days INT,

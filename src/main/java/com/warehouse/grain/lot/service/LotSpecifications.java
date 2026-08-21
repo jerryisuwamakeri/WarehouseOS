@@ -23,10 +23,6 @@ public final class LotSpecifications {
         return (root, query, builder) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            // Listing screens show the commodity, warehouse, and bin for every
-            // row, so fetch them up front rather than taking an N+1 hit. The
-            // count query Spring issues for the page total has no result type
-            // to fetch into, so it is left alone.
             if (query != null && Long.class != query.getResultType()) {
                 root.fetch("grainType", JoinType.LEFT);
                 root.fetch("warehouse", JoinType.LEFT);

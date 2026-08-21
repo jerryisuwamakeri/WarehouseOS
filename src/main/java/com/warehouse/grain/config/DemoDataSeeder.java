@@ -30,17 +30,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-/**
- * Populates a development database with a realistic spread of lots.
- *
- * <p>Everything goes through the normal services rather than straight into the
- * tables. Seeding with raw SQL would leave lots without ledger entries and bins
- * whose occupancy did not match their contents, which is exactly the kind of
- * inconsistency the rest of the system is built to prevent.
- *
- * <p>Runs only under the {@code dev} profile, and only when the database has no
- * lots yet, so restarting never duplicates anything.
- */
+/** Populates a development database with a realistic spread of lots. */
 @Component
 @Profile("dev")
 @ConditionalOnProperty(prefix = "app.demo-data", name = "enabled", havingValue = "true",
@@ -101,8 +91,6 @@ public class DemoDataSeeder implements ApplicationRunner {
 
         seedReadings(lot.getId(), demo, intakeDate);
 
-        // Inspect at intake so the lot is graded and out of quarantine, which is
-        // what makes it available to the FIFO/FEFO planner.
         inspectionService.record(lot.getId(), new RecordInspectionCommand(
                 InspectionType.INTAKE,
                 Instant.now().minus(demo.daysAgo(), ChronoUnit.DAYS),
@@ -119,9 +107,9 @@ public class DemoDataSeeder implements ApplicationRunner {
     }
 
     /**
-     * Lays down a reading series between intake and now, moving moisture and
-     * temperature linearly from their starting to their ending values. Lots
-     * whose figures drift upward exercise the trend factor in the risk model.
+     * Lays down a reading series between intake and now, moving moisture and temperature linearly
+     * from their starting to their ending values. Lots whose figures drift upward exercise the
+     * trend factor in the risk model.
      */
     private void seedReadings(Long lotId, DemoLot demo, LocalDate intakeDate) {
         int points = 6;
@@ -134,11 +122,6 @@ public class DemoDataSeeder implements ApplicationRunner {
             BigDecimal moisture = interpolate(demo.startMoisture(), demo.endMoisture(), progress);
             BigDecimal temperature = interpolate(demo.startTemperature(), demo.endTemperature(), progress);
 
-            // The final point is stamped "now" so it lands after the reading the
-            // intake wrote. A reading older than the lot's newest is kept as
-            // history but deliberately does not overwrite current condition, so
-            // a series entirely in the past would leave the lot showing its
-            // intake figures forever.
             boolean isLatest = i == points - 1;
             Instant recordedAt = isLatest
                     ? Instant.now()
@@ -168,9 +151,9 @@ public class DemoDataSeeder implements ApplicationRunner {
     }
 
     /**
-     * The demo set spans the range the system is built to tell apart: sound
-     * grain in an aerated silo, a lot slowly picking up moisture, an old but
-     * stable lot, and one bad enough to be rejected on arrival.
+     * The demo set spans the range the system is built to tell apart: sound grain in an aerated
+     * silo, a lot slowly picking up moisture, an old but stable lot, and one bad enough to be
+     * rejected on arrival.
      */
     private List<DemoLot> demoLots() {
         return List.of(

@@ -16,23 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Scores how likely a lot is to spoil, and explains the score.
- *
- * <p>Six weighted factors contribute points out of 100. Each produces a
- * fraction between 0 (nothing wrong) and 1 (as bad as this factor gets), which
- * is multiplied by the factor's weight. Nothing here touches the database, so
- * the model can be exercised directly in unit tests.
- *
- * <p>Central to the model is <em>allowable storage time</em>: how long the lot
- * could safely be held at its current moisture and temperature. Days already in
- * store are measured against that, not against a fixed shelf life, so a wet lot
- * received last week can rank as riskier than a dry lot received last season.
- *
- * <p>Missing measurements are penalised rather than ignored. A lot nobody has
- * checked is genuinely riskier than one measured and found sound, and treating
- * absent data as "fine" would hide exactly the lots that need attention.
- */
+/** Scores how likely a lot is to spoil, and explains the score. */
 @Service
 @RequiredArgsConstructor
 public class SpoilageRiskEngine {
@@ -66,14 +50,7 @@ public class SpoilageRiskEngine {
     // Allowable storage time
     // -----------------------------------------------------------------
 
-    /**
-     * Days the lot can still be held at its present conditions.
-     *
-     * <p>Starts from the commodity's baseline shelf life and halves it once per
-     * configured step of excess moisture, then again per step of excess
-     * temperature. Grain held below both safe levels earns extra time, capped
-     * by {@code maxShelfLifeExtensionFactor}.
-     */
+    /** Days the lot can still be held at its present conditions. */
     public int allowableStorageDays(RiskInput input) {
         double baseline = input.shelfLifeDays();
 
@@ -94,8 +71,6 @@ public class SpoilageRiskEngine {
     /** Signed distance above a safe level; negative when comfortably below it. */
     private double excess(BigDecimal measured, BigDecimal safeLevel) {
         if (measured == null) {
-            // No measurement means no credit for good conditions, but the
-            // dedicated unmeasured penalty carries the risk itself.
             return 0;
         }
         return measured.subtract(safeLevel).doubleValue();
@@ -176,8 +151,6 @@ public class SpoilageRiskEngine {
                     "Lot has never been formally inspected");
         }
 
-        // The worst single indicator drives the factor: heavy mould is not
-        // offset by clean insect counts.
         double mould = ratioAgainst(input.mouldDamagePct(), properties.getReferenceMouldDamagePct());
         double insect = ratioAgainst(input.insectDamagePct(), properties.getReferenceInsectDamagePct());
         double aflatoxin = ratioAgainst(input.aflatoxinPpb(), input.maxAflatoxinPpb());
@@ -276,13 +249,12 @@ public class SpoilageRiskEngine {
     // -----------------------------------------------------------------
 
     /**
-     * Where a measurement sits between its safe and critical levels: 0 at or
-     * below safe, 1 at or above critical, linear in between.
+     * Where a measurement sits between its safe and critical levels: 0 at or below safe, 1 at or
+     * above critical, linear in between.
      */
     private double bandPosition(BigDecimal measured, BigDecimal safe, BigDecimal critical) {
         double span = critical.subtract(safe).doubleValue();
         if (span <= 0) {
-            // Degenerate configuration: treat anything above safe as critical.
             return measured.compareTo(safe) > 0 ? 1.0 : 0.0;
         }
         return clamp(measured.subtract(safe).doubleValue() / span);
@@ -355,8 +327,8 @@ public class SpoilageRiskEngine {
     }
 
     /**
-     * Everything the model needs about one lot, flattened so the engine has no
-     * dependency on JPA entities or on the current transaction.
+     * Everything the model needs about one lot, flattened so the engine has no dependency on JPA
+     * entities or on the current transaction.
      */
     public record RiskInput(
             String lotCode,

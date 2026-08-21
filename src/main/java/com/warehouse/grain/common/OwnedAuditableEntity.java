@@ -9,9 +9,8 @@ import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.LastModifiedBy;
 
 /**
- * Entities that record who touched them and guard against lost updates.
- * Applied to the two aggregates that concurrent operators contend over:
- * grain lots and dispatch orders.
+ * Entities that record who touched them and guard against lost updates. Applied to the two
+ * aggregates that concurrent operators contend over: grain lots and dispatch orders.
  */
 @MappedSuperclass
 @Getter

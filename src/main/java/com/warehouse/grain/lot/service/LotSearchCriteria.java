@@ -7,8 +7,8 @@ import com.warehouse.grain.spoilage.domain.RiskLevel;
 import java.time.LocalDate;
 
 /**
- * Inventory filter. Every field is optional; nulls are ignored, so the empty
- * criteria object returns everything.
+ * Inventory filter. Every field is optional; nulls are ignored, so the empty criteria object
+ * returns everything.
  *
  * @param search        free text matched against lot code and supplier name
  * @param excludeClosed drops depleted and disposed lots, which is what an

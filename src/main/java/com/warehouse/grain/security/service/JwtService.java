@@ -15,13 +15,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Issues and validates the HS256 tokens used by the API.
- *
- * <p>Tokens are stateless and are not tracked server-side, so a token stays
- * valid until it expires. Shorten {@code accessTokenTtl} if that window
- * matters more than the extra round trips.
- */
+/** Issues and validates the HS256 tokens used by the API. */
 @Service
 @Slf4j
 public class JwtService {

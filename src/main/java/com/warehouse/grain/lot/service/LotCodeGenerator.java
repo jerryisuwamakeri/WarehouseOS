@@ -9,14 +9,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-/**
- * Builds human-readable lot codes of the form {@code MAIZE-20260821-001}.
- *
- * <p>Operators read these off tickets and bin cards, so they carry the
- * commodity and intake date rather than being opaque identifiers. The sequence
- * restarts each day per commodity. A unique constraint on the column is the
- * real guarantee; the probe-and-increment here just avoids most collisions.
- */
+/** Builds human-readable lot codes of the form {@code MAIZE-20260821-001}. */
 @Component
 @RequiredArgsConstructor
 public class LotCodeGenerator {

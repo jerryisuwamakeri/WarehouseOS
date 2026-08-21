@@ -18,14 +18,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/**
- * One entry in the stock ledger.
- *
- * <p>Append-only and never updated: the current quantity on a lot is a cache of
- * this table's running total. {@code balanceAfterKg} is written at insert time
- * so a lot's balance on any past date can be read back without replaying the
- * whole history.
- */
+/** One entry in the stock ledger. */
 @Entity
 @Table(name = "stock_movements")
 @Getter

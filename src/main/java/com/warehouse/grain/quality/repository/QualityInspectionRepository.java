@@ -10,7 +10,6 @@ import java.util.Optional;
 
 public interface QualityInspectionRepository extends JpaRepository<QualityInspection, Long> {
 
-    // The lot is named in every response and mapped outside the transaction.
     @EntityGraph(attributePaths = "grainLot")
     Page<QualityInspection> findByGrainLotIdOrderByInspectedAtDesc(Long lotId, Pageable pageable);
 

@@ -18,13 +18,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Aggregates the figures an operations screen opens with.
- *
- * <p>Deliberately assembled from the same repository queries the detail
- * endpoints use, so a number on the dashboard always agrees with the list it
- * links to.
- */
+/** Aggregates the figures an operations screen opens with. */
 @Service
 @RequiredArgsConstructor
 public class DashboardService {
@@ -56,14 +50,7 @@ public class DashboardService {
                 binUtilisation(warehouseId));
     }
 
-    /**
-     * Lot counts and tonnage per risk band.
-     *
-     * <p>Every band is present even when empty, so a client can render a fixed
-     * set of tiles without special-casing gaps. Lots that have never been
-     * assessed are reported separately rather than folded into LOW, because
-     * "not looked at" is not the same as "looks fine".
-     */
+    /** Lot counts and tonnage per risk band. */
     private DashboardDtos.RiskBreakdown riskBreakdown(Long warehouseId) {
         Map<RiskLevel, DashboardDtos.RiskBand> bands = new EnumMap<>(RiskLevel.class);
         for (RiskLevel level : RiskLevel.values()) {
